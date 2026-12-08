@@ -1,6 +1,6 @@
 package com.documind.chat.web;
 
-import com.documind.backend.common.exception.NotFoundException;
+import com.documind.platform.exception.NotFoundException;
 import com.documind.chat.entity.Conversation;
 import com.documind.chat.entity.Message;
 import com.documind.chat.repository.ConversationRepository;
@@ -49,7 +49,7 @@ public class ConversationController {
 		UUID ownerId = UUID.fromString(jwt.getSubject());
 		return conversations.findByIdAndOwnerId(id, ownerId)
 				.map(ConversationResponse::from)
-				.orElseThrow(NotFoundException::new);
+				.orElseThrow(() -> new NotFoundException("conversation", id));
 	}
 
 	public record ConversationResponse(UUID id, String title) {

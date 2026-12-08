@@ -1,7 +1,5 @@
 package com.documind.document.document.domain;
 
-import com.documind.backend.common.exception.FileTooLargeException;
-import com.documind.backend.common.exception.UnsupportedFileTypeException;
 import com.documind.document.common.config.DocumentProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;

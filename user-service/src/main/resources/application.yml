@@ -1,6 +1,10 @@
 spring:
   application:
     name: user-service
+  data:
+    web:
+      pageable:
+        one-indexed-parameters: true
   config:
     import: optional:file:.env[.properties]
   profiles:
