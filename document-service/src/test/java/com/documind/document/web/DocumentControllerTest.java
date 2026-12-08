@@ -1,6 +1,6 @@
 package com.documind.document.web;
 
-import com.documind.common.security.TestJwtSupport;
+import com.documind.platform.security.TestJwtSupport;
 import com.documind.document.JwtDecoderTestConfig;
 import com.documind.document.document.entity.Document;
 import com.documind.document.document.repository.DocumentRepository;

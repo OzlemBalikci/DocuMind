@@ -2,13 +2,13 @@ package com.documind.gateway.ratelimit;
 
 import com.documind.gateway.ratelimit.RateLimiter.Decision;
 import com.documind.gateway.ratelimit.RateLimitProperties.Policy;
+import com.documind.platform.exception.CommonErrorCode;
+import com.documind.platform.response.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.function.HandlerFilterFunction;
 import org.springframework.web.servlet.function.ServerResponse;
-
-import java.time.Instant;
 
 @Component
 public class RateLimitFilters {
@@ -36,16 +36,15 @@ public class RateLimitFilters {
             if (!decision.allowed()) {
                 long retryAfter = Math.max(1, decision.retryAfter().toSeconds());
                 return ServerResponse.status(HttpStatus.TOO_MANY_REQUESTS)
-                        .contentType(MediaType.APPLICATION_JSON)
+                        .contentType(MediaType.APPLICATION_PROBLEM_JSON)
                         .header("Retry-After", String.valueOf(retryAfter))
                         .header("RateLimit-Limit", String.valueOf(decision.limit()))
                         .header("RateLimit-Remaining", "0")
                         .header("RateLimit-Reset", String.valueOf(retryAfter))
-                        // Kendi ApiError modelinle değiştir.
-                        .body(new RateLimitError(
-                                429, "TOO_MANY_REQUESTS",
-                                "İstek limiti aşıldı. " + retryAfter + " saniye sonra tekrar deneyin.",
-                                request.path(), Instant.now()));
+                        .body(ErrorResponse.of(
+                                CommonErrorCode.TOO_MANY_REQUESTS,
+                                "Too many requests. Retry after " + retryAfter + " seconds.",
+                                request.path()));
             }
 
             ServerResponse response = next.handle(request);
@@ -55,8 +54,5 @@ public class RateLimitFilters {
             }
             return response;
         };
-    }
-
-    record RateLimitError(int status, String error, String message, String path, Instant timestamp) {
     }
 }

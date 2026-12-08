@@ -1,6 +1,6 @@
 package com.documind.document.document.entity;
 
-import com.documind.common.persistence.AuditedEntity;
+import com.documind.platform.persistence.AuditedEntity;
 import com.documind.document.document.domain.DocumentStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;

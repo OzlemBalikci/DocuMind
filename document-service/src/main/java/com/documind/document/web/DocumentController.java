@@ -1,6 +1,6 @@
 package com.documind.document.web;
 
-import com.documind.backend.common.exception.NotFoundException;
+import com.documind.platform.exception.NotFoundException;
 import com.documind.document.document.entity.Document;
 import com.documind.document.document.repository.DocumentRepository;
 import lombok.RequiredArgsConstructor;
@@ -34,7 +34,7 @@ public class DocumentController {
 		UUID ownerId = UUID.fromString(jwt.getSubject());
 		return documents.findByIdAndOwnerId(id, ownerId)
 				.map(DocumentResponse::from)
-				.orElseThrow(NotFoundException::new);
+				.orElseThrow(() -> new NotFoundException("document", id));
 	}
 
 	public record DocumentResponse(

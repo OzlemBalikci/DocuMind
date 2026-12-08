@@ -1,6 +1,6 @@
 package com.documind.document.document.entity;
 
-import com.documind.common.persistence.CreatedOnlyEntity;
+import com.documind.platform.persistence.CreatedOnlyEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
