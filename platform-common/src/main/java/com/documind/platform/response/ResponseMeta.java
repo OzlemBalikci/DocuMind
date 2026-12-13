@@ -11,10 +11,14 @@ public record ResponseMeta(
         PageMeta pagination) {
 
     public static ResponseMeta now() {
-        return new ResponseMeta(TraceContext.currentTraceId(), Instant.now(), null);
+        return new ResponseMeta(
+                TraceContext.currentTraceId(),
+                Instant.now(), null);
     }
 
     public static ResponseMeta now(PageMeta pagination) {
-        return new ResponseMeta(TraceContext.currentTraceId(), Instant.now(), pagination);
+        return new ResponseMeta(
+                TraceContext.currentTraceId(),
+                Instant.now(), pagination);
     }
 }

@@ -6,7 +6,10 @@ import org.springframework.security.oauth2.jwt.Jwt;
 import java.util.Set;
 import java.util.UUID;
 
-public record CurrentUser(UUID id, String email, Set<String> roles) {
+public record CurrentUser(
+		UUID id,
+		String email,
+		Set<String> roles) {
 
 	public static CurrentUser from(Jwt jwt) {
 		return new CurrentUser(

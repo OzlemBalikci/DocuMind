@@ -33,8 +33,7 @@ public record ApiResponse<T>(ResponseStatus status, String message, T data, Resp
     }
 
     public static <T> ApiResponse<List<T>> page(PageResponse<T> result, String message) {
-        return new ApiResponse<>(ResponseStatus.SUCCESS, message,
-                result.items(), ResponseMeta.now(result.pagination()));
+        return new ApiResponse<>(ResponseStatus.SUCCESS, message, result.items(), ResponseMeta.now(result.pagination()));
     }
 }
 

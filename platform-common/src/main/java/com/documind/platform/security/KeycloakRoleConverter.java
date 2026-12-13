@@ -15,12 +15,11 @@ public final class KeycloakRoleConverter implements Converter<Jwt, Collection<Gr
 	@Override
 	public Collection<GrantedAuthority> convert(Jwt jwt) {
 		return realmRoles(jwt).stream()
-				.map(role -> role.startsWith("ROLE_") ? role : "ROLE_" + role)
-				.map(SimpleGrantedAuthority::new)
+				.map(role -> new SimpleGrantedAuthority("ROLE_" + role))
 				.collect(Collectors.toUnmodifiableSet());
 	}
 
-	@SuppressWarnings("unchecked")
+
 	static Set<String> realmRoles(Jwt jwt) {
 		Map<String, Object> realmAccess = jwt.getClaim("realm_access");
 		if (realmAccess == null) {
@@ -33,6 +32,7 @@ public final class KeycloakRoleConverter implements Converter<Jwt, Collection<Gr
 		return roleNames.stream()
 				.filter(String.class::isInstance)
 				.map(String.class::cast)
+				.map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
 				.collect(Collectors.toUnmodifiableSet());
 	}
 }

@@ -47,8 +47,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 	private static final String RETRY_AFTER_SECONDS = "1";
 
-	@ExceptionHandler(PlatformException.class)
-	public ResponseEntity<Object> handlePlatform(PlatformException ex, HttpServletRequest request) {
+	@ExceptionHandler(BaseException.class)
+	public ResponseEntity<Object> handlePlatform(BaseException ex, HttpServletRequest request) {
 		ErrorCode code = ex.getErrorCode();
 		if (code.httpStatus().is5xxServerError()) {
 			log.error("API error {} on {} {}", code.code(), request.getMethod(), request.getRequestURI(), ex);

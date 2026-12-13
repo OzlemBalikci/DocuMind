@@ -1,6 +1,7 @@
 package com.documind.platform.exception;
 
-public class BusinessException extends PlatformException{
+public class BusinessException extends BaseException{
+
     public BusinessException(ErrorCode code) {
         super(code, null);
     }

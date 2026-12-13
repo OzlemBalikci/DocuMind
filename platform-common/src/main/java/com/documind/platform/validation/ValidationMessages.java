@@ -16,8 +16,7 @@ public final class ValidationMessages {
 	public static final String PASSWORD_REQUIRED = "Password is required";
 	public static final String PASSWORD_TOO_SHORT = "Password must be at least 8 characters";
 	public static final String PASSWORD_TOO_LONG = "Password must be at most 64 characters";
-	public static final String PASSWORD_COMPLEXITY =
-			"Password must include at least 1 uppercase letter, 1 lowercase letter, 1 digit, and 1 special character";
+	public static final String PASSWORD_COMPLEXITY = "Password must include at least 1 uppercase letter, 1 lowercase letter, 1 digit, and 1 special character";
 	public static final String PASSWORD_COMMON = "This password is too common, please choose a stronger one";
 	public static final String PASSWORD_CONTAINS_EMAIL = "Password must not contain your email address";
 	public static final String PASSWORD_CONTAINS_NAME = "Password must not contain your full name";
