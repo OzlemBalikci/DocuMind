@@ -7,7 +7,12 @@ import com.nimbusds.jose.crypto.RSASSASigner;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jwt.JWTClaimsSet;
 import com.nimbusds.jwt.SignedJWT;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
 import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
 
 import java.security.KeyPair;
 import java.security.KeyPairGenerator;
@@ -34,18 +39,30 @@ public final class TestJwtSupport {
 	}
 
 	public static JwtDecoder decoder() {
-		return ResourceServerJwtDecoderFactory.fromPublicKey(
-				(RSAPublicKey) KEY_PAIR.getPublic(), ISSUER, AUDIENCE);
+		NimbusJwtDecoder decoder = NimbusJwtDecoder.withPublicKey((RSAPublicKey) KEY_PAIR.getPublic()).build();
+		decoder.setJwtValidator(JwtValidators.createDefaultWithValidators(
+				new JwtIssuerValidator(ISSUER),
+				new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
+						claim -> claim != null && claim.contains(AUDIENCE))));
+		return decoder;
 	}
 
 	public static String token(UUID subject, String email, String... roles) {
 		return token(subject, email, AUDIENCE, Instant.now(), roles);
 	}
 
+	public static String token(String issuer, String audience) {
+		return token(issuer, UUID.randomUUID(), "user@documind.test", audience, Instant.now(), "USER");
+	}
+
 	public static String token(UUID subject, String email, String audience, Instant authTime, String... roles) {
+		return token(ISSUER, subject, email, audience, authTime, roles);
+	}
+
+	public static String token(String issuer, UUID subject, String email, String audience, Instant authTime, String... roles) {
 		try {
 			JWTClaimsSet claims = new JWTClaimsSet.Builder()
-					.issuer(ISSUER)
+					.issuer(issuer)
 					.subject(subject.toString())
 					.audience(audience)
 					.issueTime(Date.from(Instant.now()))

@@ -1,4 +1,4 @@
-package com.documind.platform.security;
+package com.documind.platform.security.handler;
 
 import com.documind.platform.exception.CommonErrorCode;
 import com.documind.platform.exception.ErrorCode;

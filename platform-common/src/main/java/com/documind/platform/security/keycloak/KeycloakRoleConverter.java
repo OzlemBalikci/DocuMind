@@ -1,4 +1,4 @@
-package com.documind.platform.security;
+package com.documind.platform.security.keycloak;
 
 import org.springframework.core.convert.converter.Converter;
 import org.springframework.security.core.GrantedAuthority;

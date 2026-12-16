@@ -17,13 +17,13 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/documind}
+          audiences: ${KEYCLOAK_AUDIENCE:documind-api}
 
 server:
   forward-headers-strategy: framework
 
 app:
   security:
-    audience: ${KEYCLOAK_AUDIENCE:documind-api}
     protect-internal: true
   account:
     reauth-max-age: 5m

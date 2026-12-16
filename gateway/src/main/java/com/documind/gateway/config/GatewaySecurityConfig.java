@@ -3,22 +3,26 @@ package com.documind.gateway.config;
 import com.documind.platform.exception.CommonErrorCode;
 import com.documind.platform.exception.ErrorCode;
 import com.documind.platform.response.ErrorResponse;
-import com.documind.platform.security.KeycloakRoleConverter;
-import com.documind.platform.security.ResourceServerJwtDecoderFactory;
-import com.documind.platform.security.ResourceServerProperties;
+import com.documind.platform.security.keycloak.KeycloakRoleConverter;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.io.buffer.DataBuffer;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.server.reactive.ServerHttpResponse;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.core.OAuth2TokenValidator;
+import org.springframework.security.oauth2.jwt.Jwt;
+import org.springframework.security.oauth2.jwt.JwtClaimNames;
+import org.springframework.security.oauth2.jwt.JwtClaimValidator;
+import org.springframework.security.oauth2.jwt.JwtIssuerValidator;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusReactiveJwtDecoder;
 import org.springframework.security.oauth2.jwt.ReactiveJwtDecoder;
+import org.springframework.security.oauth2.jwt.SupplierReactiveJwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.oauth2.server.resource.authentication.ReactiveJwtAuthenticationConverterAdapter;
 import org.springframework.security.web.server.SecurityWebFilterChain;
@@ -27,22 +31,38 @@ import org.springframework.security.web.server.authorization.ServerAccessDeniedH
 import org.springframework.web.cors.reactive.CorsConfigurationSource;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 import tools.jackson.databind.ObjectMapper;
+
+import java.util.Collections;
+import java.util.List;
 
 @Configuration
 @EnableWebFluxSecurity
-@EnableConfigurationProperties({ResourceServerProperties.class, OAuth2ResourceServerProperties.class})
+@EnableConfigurationProperties(OAuth2ResourceServerProperties.class)
 public class GatewaySecurityConfig {
 
 	@Bean
-	ReactiveJwtDecoder jwtDecoder(OAuth2ResourceServerProperties oauth2, ResourceServerProperties security) {
+	ReactiveJwtDecoder jwtDecoder(OAuth2ResourceServerProperties oauth2) {
 		OAuth2ResourceServerProperties.Jwt jwt = oauth2.getJwt();
-		JwtDecoder decoder = ResourceServerJwtDecoderFactory.fromIssuerOrJwkSet(
-				jwt.getIssuerUri(),
-				jwt.getJwkSetUri(),
-				security.getAudience());
-		return token -> Mono.fromCallable(() -> decoder.decode(token)).subscribeOn(Schedulers.boundedElastic());
+		String issuerUri = jwt.getIssuerUri();
+		if (issuerUri == null || issuerUri.isBlank()) {
+			throw new IllegalStateException("spring.security.oauth2.resourceserver.jwt.issuer-uri must be set");
+		}
+		List<String> audiences = jwt.getAudiences();
+		if (audiences == null || audiences.isEmpty()) {
+			throw new IllegalStateException("spring.security.oauth2.resourceserver.jwt.audiences must be set");
+		}
+		String jwkSetUri = jwt.getJwkSetUri();
+		if (jwkSetUri != null && !jwkSetUri.isBlank()) {
+			NimbusReactiveJwtDecoder decoder = NimbusReactiveJwtDecoder.withJwkSetUri(jwkSetUri).build();
+			decoder.setJwtValidator(validator(issuerUri, audiences));
+			return decoder;
+		}
+		return new SupplierReactiveJwtDecoder(() -> {
+			NimbusReactiveJwtDecoder decoder = NimbusReactiveJwtDecoder.withIssuerLocation(issuerUri).build();
+			decoder.setJwtValidator(validator(issuerUri, audiences));
+			return decoder;
+		});
 	}
 
 	@Bean
@@ -71,6 +91,13 @@ public class GatewaySecurityConfig {
 						.authenticationEntryPoint(jsonError(objectMapper, CommonErrorCode.UNAUTHORIZED))
 						.accessDeniedHandler(denied(objectMapper)));
 		return http.build();
+	}
+
+	private static OAuth2TokenValidator<Jwt> validator(String issuerUri, List<String> audiences) {
+		return JwtValidators.createDefaultWithValidators(
+				new JwtIssuerValidator(issuerUri),
+				new JwtClaimValidator<List<String>>(JwtClaimNames.AUD,
+						claim -> claim != null && !Collections.disjoint(claim, audiences)));
 	}
 
 	private static ServerAuthenticationEntryPoint jsonError(ObjectMapper objectMapper, ErrorCode code) {

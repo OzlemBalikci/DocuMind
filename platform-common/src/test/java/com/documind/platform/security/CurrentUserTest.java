@@ -1,5 +1,6 @@
 package com.documind.platform.security;
 
+import com.documind.platform.security.keycloak.CurrentUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.security.oauth2.jwt.Jwt;
 

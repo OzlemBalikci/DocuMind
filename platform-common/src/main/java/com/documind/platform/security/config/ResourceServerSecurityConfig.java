@@ -1,12 +1,12 @@
-package com.documind.platform.security;
+package com.documind.platform.security.config;
 
+import com.documind.platform.security.handler.JsonAccessDeniedHandler;
+import com.documind.platform.security.handler.JsonAuthenticationEntryPoint;
+import com.documind.platform.security.keycloak.KeycloakRoleConverter;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
-import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerAutoConfiguration;
-import org.springframework.boot.security.oauth2.server.resource.autoconfigure.OAuth2ResourceServerProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpMethod;
@@ -15,18 +15,17 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.oauth2.jwt.JwtDecoder;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.servlet.handler.HandlerMappingIntrospector;
 
-@AutoConfiguration(before = OAuth2ResourceServerAutoConfiguration.class)
+@AutoConfiguration
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @ConditionalOnProperty(name = "app.security.resource-server.enabled", matchIfMissing = true)
 @EnableWebSecurity
 @EnableMethodSecurity
-@EnableConfigurationProperties({ResourceServerProperties.class, OAuth2ResourceServerProperties.class})
+@EnableConfigurationProperties(ResourceServerProperties.class)
 @Import({JsonAuthenticationEntryPoint.class, JsonAccessDeniedHandler.class})
 public class ResourceServerSecurityConfig {
 
@@ -36,16 +35,6 @@ public class ResourceServerSecurityConfig {
 		converter.setJwtGrantedAuthoritiesConverter(new KeycloakRoleConverter());
 		converter.setPrincipalClaimName("sub");
 		return converter;
-	}
-
-	@Bean
-	@ConditionalOnMissingBean
-	JwtDecoder jwtDecoder(OAuth2ResourceServerProperties oauth2, ResourceServerProperties security) {
-		OAuth2ResourceServerProperties.Jwt jwt = oauth2.getJwt();
-		return ResourceServerJwtDecoderFactory.fromIssuerOrJwkSet(
-				jwt.getIssuerUri(),
-				jwt.getJwkSetUri(),
-				security.getAudience());
 	}
 
 	@Bean
