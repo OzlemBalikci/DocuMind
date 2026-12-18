@@ -41,7 +41,17 @@
 			</dependency>
 			<dependency>
 				<groupId>com.documind</groupId>
-				<artifactId>platform-common</artifactId>
+				<artifactId>common-core</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.documind</groupId>
+				<artifactId>common-security</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>com.documind</groupId>
+				<artifactId>common-web</artifactId>
 				<version>${project.version}</version>
 			</dependency>
 			<dependency>

@@ -1,17 +1,16 @@
 package com.documind.user.common;
 
 import com.documind.platform.exception.ErrorCode;
-import org.springframework.http.HttpStatus;
 
 public enum UserErrorCode implements ErrorCode {
-	REAUTHENTICATION_REQUIRED(HttpStatus.FORBIDDEN, "Please sign in again to continue"),
-	ACCOUNT_DELETION_PENDING(HttpStatus.CONFLICT, "This account is being deleted"),
-	QUOTA_EXCEEDED(HttpStatus.TOO_MANY_REQUESTS, "Usage quota exceeded, please try again later");
+	REAUTHENTICATION_REQUIRED(403, "Please sign in again to continue"),
+	ACCOUNT_DELETION_PENDING(409, "This account is being deleted"),
+	QUOTA_EXCEEDED(429, "Usage quota exceeded, please try again later");
 
-	private final HttpStatus httpStatus;
+	private final int httpStatus;
 	private final String title;
 
-	UserErrorCode(HttpStatus httpStatus, String title) {
+	UserErrorCode(int httpStatus, String title) {
 		this.httpStatus = httpStatus;
 		this.title = title;
 	}
@@ -22,7 +21,7 @@ public enum UserErrorCode implements ErrorCode {
 	}
 
 	@Override
-	public HttpStatus httpStatus() {
+	public int httpStatus() {
 		return httpStatus;
 	}
 

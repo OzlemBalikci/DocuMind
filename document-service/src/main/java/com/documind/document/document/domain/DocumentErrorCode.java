@@ -1,16 +1,15 @@
 package com.documind.document.document.domain;
 
 import com.documind.platform.exception.ErrorCode;
-import org.springframework.http.HttpStatus;
 
 public enum DocumentErrorCode implements ErrorCode {
-	UNSUPPORTED_FILE_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Unsupported file type"),
-	FILE_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE, "File too large");
+	UNSUPPORTED_FILE_TYPE(415, "Unsupported file type"),
+	FILE_TOO_LARGE(413, "File too large");
 
-	private final HttpStatus httpStatus;
+	private final int httpStatus;
 	private final String title;
 
-	DocumentErrorCode(HttpStatus httpStatus, String title) {
+	DocumentErrorCode(int httpStatus, String title) {
 		this.httpStatus = httpStatus;
 		this.title = title;
 	}
@@ -21,7 +20,7 @@ public enum DocumentErrorCode implements ErrorCode {
 	}
 
 	@Override
-	public HttpStatus httpStatus() {
+	public int httpStatus() {
 		return httpStatus;
 	}
 

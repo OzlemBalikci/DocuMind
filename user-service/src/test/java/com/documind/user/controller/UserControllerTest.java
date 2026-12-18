@@ -220,7 +220,7 @@ class UserControllerTest {
 
 				.andExpect(status().isConflict())
 
-				.andExpect(jsonPath("$.code").value("CONCURRENT_MODIFICATION"));
+				.andExpect(jsonPath("$.code").value("CONFLICT"));
 
 		assertThat(profiles.findById(second)).isEmpty();
 

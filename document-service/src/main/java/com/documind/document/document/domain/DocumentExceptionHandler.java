@@ -1,7 +1,7 @@
 package com.documind.document.document.domain;
 
 import com.documind.platform.exception.ErrorCode;
-import com.documind.platform.response.ErrorResponse;
+import com.documind.platform.api.ErrorResponse;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;

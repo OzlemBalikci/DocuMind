@@ -3,7 +3,7 @@ package com.documind.gateway.ratelimit;
 import com.documind.gateway.ratelimit.RateLimiter.Decision;
 import com.documind.gateway.ratelimit.RateLimitProperties.Policy;
 import com.documind.platform.exception.CommonErrorCode;
-import com.documind.platform.response.ErrorResponse;
+import com.documind.platform.api.ErrorResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;

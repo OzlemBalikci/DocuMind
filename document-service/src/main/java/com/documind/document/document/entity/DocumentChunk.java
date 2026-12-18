@@ -1,6 +1,6 @@
 package com.documind.document.document.entity;
 
-import com.documind.platform.persistence.CreatedOnlyEntity;
+import com.documind.platform.persistence.CreatedAtEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -23,7 +23,7 @@ import java.util.UUID;
 @Table(name = "document_chunks")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-public class DocumentChunk extends CreatedOnlyEntity {
+public class DocumentChunk extends CreatedAtEntity {
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.UUID)
