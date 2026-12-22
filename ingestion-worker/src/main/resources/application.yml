@@ -1,0 +1,28 @@
+spring:
+  application:
+    name: ingestion-worker
+  config:
+    import: optional:file:.env[.properties]
+  profiles:
+    default: local
+
+app:
+  security:
+    resource-server:
+      enabled: false
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}

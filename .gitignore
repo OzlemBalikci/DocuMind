@@ -38,6 +38,13 @@ pnpm-debug.log*
 # --- Vercel ---
 frontend/.vercel/
 
+# --- Claude ---
+.claude/
+CLAUDE.md
+
+# ---- SYSTEM.md ---
+SYSTEM.md
+
 # --- IDE ---
 .idea/
 *.iml

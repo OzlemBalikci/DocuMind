@@ -1,0 +1,18 @@
+server:
+  port: 8083
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5435}/chat_db
+    username: ${local.postgres.username:${SPRING_DATASOURCE_USERNAME:documind_app}}
+    password: ${local.postgres.password:${SPRING_DATASOURCE_PASSWORD:}}
+  jpa:
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:}

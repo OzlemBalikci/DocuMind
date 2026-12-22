@@ -1,0 +1,19 @@
+server:
+  port: 8084
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:${POSTGRES_PORT:5435}/document_db
+    username: ${local.postgres.username:${SPRING_DATASOURCE_USERNAME:documind_app}}
+    password: ${local.postgres.password:${SPRING_DATASOURCE_PASSWORD:}}
+  jpa:
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:documind}
+    password: ${local.rabbitmq.password:${RABBITMQ_PASSWORD:}}
+    virtual-host: ${RABBITMQ_VHOST:/}

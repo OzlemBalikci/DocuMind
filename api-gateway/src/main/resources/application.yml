@@ -1,3 +1,36 @@
+spring:
+  application:
+    name: gateway
+  config:
+    import: optional:file:.env[.properties]
+  profiles:
+    default: local
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/documind}
+          audiences: ${KEYCLOAK_AUDIENCE:documind-api}
+
+server:
+  forward-headers-strategy: none
+
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
 app:
   cors:
     allowed-origins:
