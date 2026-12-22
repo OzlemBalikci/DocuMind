@@ -1,11 +1,12 @@
 package com.documind.user.common;
 
-import com.documind.backend.common.exception.ApiException;
-import com.documind.backend.common.exception.ErrorCode;
-
-public class AccountDeletionPendingException extends ApiException {
+public class AccountDeletionPendingException extends RuntimeException {
 
 	public AccountDeletionPendingException() {
-		super(ErrorCode.ACCOUNT_DELETION_PENDING);
+		super(UserErrorCode.ACCOUNT_DELETION_PENDING.title());
+	}
+
+	public UserErrorCode errorCode() {
+		return UserErrorCode.ACCOUNT_DELETION_PENDING;
 	}
 }

@@ -1,6 +1,6 @@
 package com.documind.chat.entity;
 
-import com.documind.common.persistence.AuditedEntity;
+import com.documind.platform.persistence.AuditedEntity;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

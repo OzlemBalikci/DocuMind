@@ -1,7 +1,7 @@
 package com.documind.document.messaging;
 
-import com.documind.common.messaging.DocumentQueues;
-import com.documind.common.messaging.DocumentUploadedEvent;
+import com.documind.platform.messaging.DocumentQueues;
+import com.documind.platform.messaging.DocumentUploadedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;

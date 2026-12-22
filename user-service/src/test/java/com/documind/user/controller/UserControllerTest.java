@@ -1,7 +1,7 @@
 package com.documind.user.controller;
 
 
-import com.documind.common.security.TestJwtSupport;
+import com.documind.platform.security.TestJwtSupport;
 import com.documind.user.JwtDecoderTestConfig;
 
 import com.documind.user.PostgresSupport;
@@ -220,7 +220,7 @@ class UserControllerTest {
 
 				.andExpect(status().isConflict())
 
-				.andExpect(jsonPath("$.code").value("CONCURRENT_MODIFICATION"));
+				.andExpect(jsonPath("$.code").value("CONFLICT"));
 
 		assertThat(profiles.findById(second)).isEmpty();
 
