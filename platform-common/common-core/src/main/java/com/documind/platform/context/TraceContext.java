@@ -3,7 +3,7 @@ package com.documind.platform.context;
 import org.slf4j.MDC;
 
 public final class TraceContext {
-    public static final String TRACE_ID_KEY = TraceHeaders.MDC_CORRELATION_KEY;
+    public static final String TRACE_ID_KEY = TraceHeaders.MDC_TRACE_KEY;
 
     private TraceContext() {
 
