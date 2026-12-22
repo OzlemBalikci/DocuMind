@@ -1,4 +1,4 @@
-package com.documind.platform.exception;
+package com.documind.platform.web;
 
 import com.documind.platform.api.ErrorResponse;
 import com.documind.platform.validation.ValidationMessages;

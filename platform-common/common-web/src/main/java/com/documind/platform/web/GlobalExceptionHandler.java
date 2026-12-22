@@ -3,6 +3,7 @@ package com.documind.platform.web;
 import com.documind.platform.exception.*;
 import com.documind.platform.api.ErrorResponse;
 import com.documind.platform.validation.ValidationMessages;
+import com.documind.platform.web.ValidationErrors;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
 import lombok.extern.slf4j.Slf4j;
