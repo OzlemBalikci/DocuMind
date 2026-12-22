@@ -20,7 +20,7 @@
 		<module>document-service</module>
 		<module>ingestion-worker</module>
 		<module>chat-service</module>
-		<module>gateway</module>
+		<module>api-gateway</module>
 	</modules>
 
 	<properties>

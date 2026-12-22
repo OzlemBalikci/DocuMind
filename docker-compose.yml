@@ -217,7 +217,7 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        MODULE: gateway
+        MODULE: api-gateway
     container_name: documind-gateway
     restart: unless-stopped
     env_file: .env
