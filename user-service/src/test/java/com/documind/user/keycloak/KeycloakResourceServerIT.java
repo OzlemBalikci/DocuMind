@@ -69,11 +69,8 @@ class KeycloakResourceServerIT {
 				() -> issuer + "/protocol/openid-connect/certs");
 		registry.add("app.keycloak.admin-base-url",
 				() -> "http://" + keycloak.getHost() + ":" + keycloak.getMappedPort(8080));
-		registry.add("app.keycloak.token-uri", () -> issuer + "/protocol/openid-connect/token");
-		registry.add("app.keycloak.admin.client-id", () -> "user-service-admin");
-		registry.add("app.keycloak.admin.client-secret", () -> "local-dev-user-service-admin-secret");
-		registry.add("app.keycloak.internal.client-id", () -> "user-service-internal");
-		registry.add("app.keycloak.internal.client-secret", () -> "local-dev-user-service-internal-secret");
+		registry.add("spring.security.oauth2.client.provider.keycloak.token-uri",
+				() -> issuer + "/protocol/openid-connect/token");
 	}
 
 	@BeforeAll

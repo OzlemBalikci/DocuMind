@@ -63,7 +63,7 @@ class OutboxRelayIT {
 		PostgresSupport.register(registry, postgres);
 		String base = "http://127.0.0.1:" + WIRE_MOCK.port();
 		registry.add("app.keycloak.admin-base-url", () -> base);
-		registry.add("app.keycloak.token-uri", () -> base + "/token");
+		registry.add("spring.security.oauth2.client.provider.keycloak.token-uri", () -> base + "/token");
 		registry.add("app.clients.document-base-url", () -> base);
 		registry.add("app.clients.chat-base-url", () -> base);
 	}
@@ -135,7 +135,7 @@ class OutboxRelayIT {
 
 	private static void stubHappyPath() {
 		WIRE_MOCK.stubFor(post(urlEqualTo("/token"))
-				.willReturn(okJson("{\"access_token\":\"test-token\",\"expires_in\":300}")));
+				.willReturn(okJson("{\"access_token\":\"test-token\",\"token_type\":\"bearer\",\"expires_in\":300}")));
 		WIRE_MOCK.stubFor(put(urlMatching("/admin/realms/documind/users/.*")).willReturn(noContent()));
 		WIRE_MOCK.stubFor(post(urlMatching("/admin/realms/documind/users/.*/logout")).willReturn(noContent()));
 		WIRE_MOCK.stubFor(delete(urlMatching("/admin/realms/documind/users/.*")).willReturn(noContent()));
