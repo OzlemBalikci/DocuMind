@@ -3,11 +3,11 @@ package com.documind.user.service.impl;
 import com.documind.backend.common.exception.NotFoundException;
 import com.documind.backend.common.exception.QuotaExceededException;
 import com.documind.user.dto.response.QuotaResponse;
-import com.documind.user.model.QuotaOperationType;
-import com.documind.user.model.UserProfile;
+import com.documind.user.model.enums.QuotaOperationType;
+import com.documind.user.model.entity.UserProfile;
 import com.documind.user.repository.QuotaOperationRepository;
 import com.documind.user.repository.UserProfileRepository;
-import com.documind.user.service.QuotaService;
+import com.documind.user.service.IQuotaService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @Slf4j
 @Service
-public class QuotaServiceImpl implements QuotaService {
+public class QuotaServiceImpl implements IQuotaService {
 
 	private final UserProfileRepository profiles;
 	private final QuotaOperationRepository operations;

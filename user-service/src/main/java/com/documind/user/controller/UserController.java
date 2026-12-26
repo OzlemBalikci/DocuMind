@@ -2,8 +2,8 @@ package com.documind.user.controller;
 
 import com.documind.user.dto.response.AdminProfileResponse;
 import com.documind.user.dto.response.UserProfileResponse;
-import com.documind.user.service.AccountDeletionService;
-import com.documind.user.service.ProfileService;
+import com.documind.user.service.IAccountDeletionService;
+import com.documind.user.service.IProfileService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
@@ -21,10 +21,10 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("/api/users")
 public class UserController {
 
-	private final ProfileService profiles;
-	private final AccountDeletionService deletions;
+	private final IProfileService profiles;
+	private final IAccountDeletionService deletions;
 
-	public UserController(ProfileService profiles, AccountDeletionService deletions) {
+	public UserController(IProfileService profiles, IAccountDeletionService deletions) {
 		this.profiles = profiles;
 		this.deletions = deletions;
 	}

@@ -2,7 +2,7 @@ package com.documind.user.controller;
 
 import com.documind.user.dto.request.QuotaAmountRequest;
 import com.documind.user.dto.response.QuotaResponse;
-import com.documind.user.service.QuotaService;
+import com.documind.user.service.IQuotaService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -16,9 +16,9 @@ import java.util.UUID;
 @RequestMapping("/internal/profiles")
 public class InternalQuotaController {
 
-	private final QuotaService quota;
+	private final IQuotaService quota;
 
-	public InternalQuotaController(QuotaService quota) {
+	public InternalQuotaController(IQuotaService quota) {
 		this.quota = quota;
 	}
 

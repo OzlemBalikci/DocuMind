@@ -1,6 +1,7 @@
 package com.documind.user.repository;
 
-import com.documind.user.model.OutboxEvent;
+import com.documind.user.model.entity.OutboxEvent;
+import com.documind.user.model.enums.OutboxEventType;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Pageable;
@@ -17,16 +18,16 @@ import java.util.UUID;
 
 public interface OutboxRepository extends JpaRepository<OutboxEvent, UUID> {
 
-	boolean existsByAggregateIdAndEventType(UUID aggregateId, OutboxEvent.Type eventType);
+	boolean existsByAggregateIdAndEventType(UUID aggregateId, OutboxEventType eventType);
 
-	Optional<OutboxEvent> findByAggregateIdAndEventType(UUID aggregateId, OutboxEvent.Type eventType);
+	Optional<OutboxEvent> findByAggregateIdAndEventType(UUID aggregateId, OutboxEventType eventType);
 
 	@Lock(LockModeType.PESSIMISTIC_WRITE)
 	@QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "-2"))
 	@Query("""
 			select e from OutboxEvent e
-			 where e.status in (com.documind.user.model.OutboxStatus.PENDING,
-			                    com.documind.user.model.OutboxStatus.FAILED)
+			 where e.status in (com.documind.user.model.enums.OutboxStatus.PENDING,
+			                    com.documind.user.model.enums.OutboxStatus.FAILED)
 			   and e.availableAt <= :now
 			 order by e.createdAt
 			""")
@@ -34,7 +35,7 @@ public interface OutboxRepository extends JpaRepository<OutboxEvent, UUID> {
 
 	@Query("""
 			select e from OutboxEvent e
-			 where e.status = com.documind.user.model.OutboxStatus.PROCESSING
+			 where e.status = com.documind.user.model.enums.OutboxStatus.PROCESSING
 			   and e.availableAt <= :stuckBefore
 			""")
 	List<OutboxEvent> findStuckProcessing(@Param("stuckBefore") Instant stuckBefore);

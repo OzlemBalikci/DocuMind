@@ -358,7 +358,9 @@ class UserControllerTest {
 
 						.claim("email", email)
 
-						.claim("name", "Ada Lovelace")
+						.claim("given_name", "Ada")
+
+						.claim("family_name", "Lovelace")
 
 						.claim("realm_access", Map.of("roles", List.of("USER"))))
 
