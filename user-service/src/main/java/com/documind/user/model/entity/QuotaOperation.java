@@ -1,6 +1,7 @@
-package com.documind.user.model;
+package com.documind.user.model.entity;
 
 import com.documind.common.persistence.CreatedAtEntity;
+import com.documind.user.model.enums.QuotaOperationType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
