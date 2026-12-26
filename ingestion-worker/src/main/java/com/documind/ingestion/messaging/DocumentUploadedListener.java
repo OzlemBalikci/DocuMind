@@ -1,6 +1,6 @@
 package com.documind.ingestion.messaging;
 
-import com.documind.common.messaging.DocumentQueues;
+import com.documind.platform.messaging.DocumentQueues;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.core.Queue;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;

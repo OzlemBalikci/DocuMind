@@ -1,0 +1,74 @@
+server:
+  port: ${PORT:8087}
+  tomcat:
+    max-http-form-post-size: ${app.gateway.max-request-size:2MB}
+    max-swallow-size: ${app.gateway.max-request-size:2MB}
+  forward-headers-strategy: framework
+
+spring:
+  servlet:
+    multipart:
+      max-file-size: ${app.gateway.max-request-size:2MB}
+      max-request-size: ${app.gateway.max-request-size:2MB}
+  http:
+    clients:
+      connect-timeout: 2s
+      read-timeout: 30s
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: ${KEYCLOAK_JWK_SET_URI:}
+
+app:
+  gateway:
+    user-uri: ${USER_SERVICE_URI:http://localhost:8081}
+    document-uri: ${DOCUMENT_SERVICE_URI:http://localhost:8082}
+    chat-uri: ${CHAT_SERVICE_URI:http://localhost:8083}
+    max-request-size: 2MB
+  edge:
+    rate-limit:
+      redis-uri: ${REDIS_URI:redis://localhost:6379}
+      policies:
+        users:
+          capacity: 60
+          period: 1m
+          key: USER_OR_IP
+          on-store-error: OPEN
+        documents:
+          capacity: 60
+          period: 1m
+          key: USER_OR_IP
+          on-store-error: OPEN
+        chat:
+          capacity: 30
+          period: 1m
+          key: USER_OR_IP
+          on-store-error: OPEN
+
+resilience4j:
+  circuitbreaker:
+    instances:
+      users:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+      documents:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+      chat:
+        sliding-window-size: 20
+        minimum-number-of-calls: 10
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 10s
+  timelimiter:
+    instances:
+      users:
+        timeout-duration: 5s
+      documents:
+        timeout-duration: 5s
+      chat:
+        timeout-duration: 30s

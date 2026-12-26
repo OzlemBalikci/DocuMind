@@ -1,11 +1,15 @@
 package com.documind.document.document.domain;
 
-import com.documind.backend.common.exception.ApiException;
-import com.documind.backend.common.exception.ErrorCode;
+import com.documind.platform.exception.CommonErrorCode;
+import com.documind.platform.exception.ErrorCode;
 
-public class InvalidDocumentFileException extends ApiException {
+public class InvalidDocumentFileException extends RuntimeException {
 
 	public InvalidDocumentFileException(String message) {
-		super(ErrorCode.VALIDATION_ERROR, message);
+		super(message);
+	}
+
+	public ErrorCode errorCode() {
+		return CommonErrorCode.VALIDATION_ERROR;
 	}
 }

@@ -1,6 +1,10 @@
 spring:
   application:
     name: user-service
+  data:
+    web:
+      pageable:
+        one-indexed-parameters: true
   config:
     import: optional:file:.env[.properties]
   profiles:
@@ -13,6 +17,7 @@ spring:
       resourceserver:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/documind}
+          audiences: ${KEYCLOAK_AUDIENCE:documind-api}
       client:
         registration:
           keycloak-admin:
@@ -32,9 +37,24 @@ spring:
 server:
   forward-headers-strategy: framework
 
+logging:
+  pattern:
+    level: "%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]"
+
+management:
+  tracing:
+    sampling:
+      probability: 1.0
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  otlp:
+    tracing:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318/v1/traces}
+
 app:
   security:
-    audience: ${KEYCLOAK_AUDIENCE:documind-api}
     protect-internal: true
   account:
     reauth-max-age: 5m

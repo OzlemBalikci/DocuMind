@@ -1,6 +1,6 @@
 package com.documind.user.model.entity;
 
-import com.documind.common.persistence.CreatedAtEntity;
+import com.documind.platform.persistence.CreatedAtEntity;
 import com.documind.user.model.enums.OutboxEventType;
 import com.documind.user.model.enums.OutboxStatus;
 import jakarta.persistence.Column;

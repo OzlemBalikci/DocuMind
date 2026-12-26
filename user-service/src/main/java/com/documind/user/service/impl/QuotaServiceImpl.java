@@ -1,7 +1,7 @@
 package com.documind.user.service.impl;
 
-import com.documind.backend.common.exception.NotFoundException;
-import com.documind.backend.common.exception.QuotaExceededException;
+import com.documind.platform.exception.NotFoundException;
+import com.documind.user.exception.QuotaExceededException;
 import com.documind.user.dto.response.QuotaResponse;
 import com.documind.user.model.enums.QuotaOperationType;
 import com.documind.user.model.entity.UserProfile;
@@ -35,7 +35,7 @@ public class QuotaServiceImpl implements IQuotaService {
 		}
 		if (profiles.consumeQuota(profileId, amount, Instant.now()) == 0) {
 			if (!profiles.existsById(profileId)) {
-				throw new NotFoundException();
+				throw new NotFoundException("profile", profileId);
 			}
 			throw new QuotaExceededException();
 		}
@@ -50,7 +50,8 @@ public class QuotaServiceImpl implements IQuotaService {
 		}
 		int updated = profiles.releaseQuota(profileId, amount, Instant.now());
 		if (updated == 0) {
-			UserProfile profile = profiles.findById(profileId).orElseThrow(NotFoundException::new);
+			UserProfile profile = profiles.findById(profileId)
+					.orElseThrow(() -> new NotFoundException("profile", profileId));
 			log.warn("Quota release {} for {} updated 0 rows (used={})", amount, profileId, profile.getQuotaUsed());
 			throw new IllegalStateException("Cannot release " + amount + " quota for " + profileId);
 		}
@@ -58,6 +59,7 @@ public class QuotaServiceImpl implements IQuotaService {
 	}
 
 	private QuotaResponse current(UUID profileId) {
-		return QuotaResponse.from(profiles.findById(profileId).orElseThrow(NotFoundException::new));
+		return QuotaResponse.from(profiles.findById(profileId)
+				.orElseThrow(() -> new NotFoundException("profile", profileId)));
 	}
 }

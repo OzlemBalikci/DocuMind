@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication(scanBasePackages = {
 		"com.documind.chat",
-		"com.documind.backend.common"
+		"com.documind.platform"
 })
 public class ChatServiceApplication {
 

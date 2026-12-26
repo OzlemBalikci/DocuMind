@@ -1,7 +1,7 @@
 package com.documind.user.service.impl;
 
-import com.documind.backend.common.exception.ReauthenticationRequiredException;
-import com.documind.common.messaging.UserDeletedEvent;
+import com.documind.user.exception.ReauthenticationRequiredException;
+import com.documind.platform.messaging.UserDeletedEvent;
 import com.documind.user.model.entity.OutboxEvent;
 import com.documind.user.model.enums.OutboxEventType;
 import com.documind.user.repository.OutboxRepository;
