@@ -1,13 +1,14 @@
 package com.documind.user.dto.response;
 
-import com.documind.user.model.UserProfile;
+import com.documind.user.model.entity.UserProfile;
 
 import java.util.UUID;
 
 public record UserProfileResponse(
 		UUID id,
 		String email,
-		String fullName,
+		String firstName,
+		String lastName,
 		int quotaLimit,
 		int quotaUsed) {
 
@@ -15,7 +16,8 @@ public record UserProfileResponse(
 		return new UserProfileResponse(
 				profile.getId(),
 				profile.getEmail(),
-				profile.getFullName(),
+				profile.getFirstName(),
+				profile.getLastName(),
 				profile.getQuotaLimit(),
 				profile.getQuotaUsed());
 	}

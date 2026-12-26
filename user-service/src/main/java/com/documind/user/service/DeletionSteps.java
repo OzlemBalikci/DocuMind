@@ -1,9 +1,8 @@
-package com.documind.user.deletion;
+package com.documind.user.service;
 
-import com.documind.user.common.DownstreamProperties;
-import com.documind.user.common.DownstreamPurgeException;
+import com.documind.user.config.DownstreamProperties;
+import com.documind.user.exception.DownstreamPurgeException;
 import com.documind.user.keycloak.KeycloakAdminClient;
-import com.documind.user.keycloak.ServiceTokenProvider;
 import com.documind.user.repository.UserProfileRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
@@ -20,19 +19,16 @@ public class DeletionSteps {
 	private final UserProfileRepository profiles;
 	private final DownstreamProperties downstream;
 	private final RestClient restClient;
-	private final ServiceTokenProvider internalTokens;
 
 	public DeletionSteps(
 			KeycloakAdminClient keycloak,
 			UserProfileRepository profiles,
 			DownstreamProperties downstream,
-			RestClient adminRestClient,
-			@Qualifier("keycloakInternalTokenProvider") ServiceTokenProvider internalTokens) {
+			@Qualifier("internalRestClient") RestClient restClient) {
 		this.keycloak = keycloak;
 		this.profiles = profiles;
 		this.downstream = downstream;
-		this.restClient = adminRestClient;
-		this.internalTokens = internalTokens;
+		this.restClient = restClient;
 	}
 
 	public void execute(UUID ownerId) {
@@ -60,7 +56,6 @@ public class DeletionSteps {
 		try {
 			restClient.delete()
 					.uri(baseUrl + "/internal/owners/{ownerId}", ownerId)
-					.headers(headers -> headers.setBearerAuth(internalTokens.accessToken()))
 					.retrieve()
 					.toBodilessEntity();
 		} catch (RestClientResponseException ex) {

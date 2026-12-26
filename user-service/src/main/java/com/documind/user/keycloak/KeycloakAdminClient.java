@@ -1,34 +1,34 @@
 package com.documind.user.keycloak;
 
-import com.documind.user.common.KeycloakAdminException;
+import com.documind.user.config.KeycloakProperties;
+import com.documind.user.exception.KeycloakAdminException;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
 import java.util.Map;
 import java.util.UUID;
 
+@Component
 public class KeycloakAdminClient {
 
 	private final KeycloakProperties properties;
 	private final RestClient restClient;
-	private final ServiceTokenProvider tokens;
 
 	public KeycloakAdminClient(
 			KeycloakProperties properties,
-			RestClient restClient,
-			ServiceTokenProvider tokens) {
+			@Qualifier("keycloakAdminRestClient") RestClient restClient) {
 		this.properties = properties;
 		this.restClient = restClient;
-		this.tokens = tokens;
 	}
 
 	public void disableUser(UUID id) {
 		keycloakCall("disable", id, () ->
 				restClient.put()
 						.uri(userUri(), properties.getRealm(), id)
-						.headers(h -> h.setBearerAuth(tokens.accessToken()))
 						.contentType(MediaType.APPLICATION_JSON)
 						.body(Map.of("enabled", false))
 						.retrieve()
@@ -39,7 +39,6 @@ public class KeycloakAdminClient {
 		keycloakCall("logout", id, () ->
 				restClient.post()
 						.uri(userUri() + "/logout", properties.getRealm(), id)
-						.headers(h -> h.setBearerAuth(tokens.accessToken()))
 						.retrieve()
 						.toBodilessEntity());
 	}
@@ -48,7 +47,6 @@ public class KeycloakAdminClient {
 		keycloakCall("delete", id, () ->
 				restClient.delete()
 						.uri(userUri(), properties.getRealm(), id)
-						.headers(h -> h.setBearerAuth(tokens.accessToken()))
 						.retrieve()
 						.toBodilessEntity());
 	}

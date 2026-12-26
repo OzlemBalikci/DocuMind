@@ -1,6 +1,6 @@
 package com.documind.user.dto.response;
 
-import com.documind.user.model.UserProfile;
+import com.documind.user.model.entity.UserProfile;
 
 import java.time.Instant;
 import java.util.UUID;
@@ -8,7 +8,8 @@ import java.util.UUID;
 public record AdminProfileResponse(
 		UUID id,
 		String email,
-		String fullName,
+		String firstName,
+		String lastName,
 		int quotaLimit,
 		int quotaUsed,
 		int quotaRemaining,
@@ -19,7 +20,8 @@ public record AdminProfileResponse(
 		return new AdminProfileResponse(
 				profile.getId(),
 				profile.getEmail(),
-				profile.getFullName(),
+				profile.getFirstName(),
+				profile.getLastName(),
 				profile.getQuotaLimit(),
 				profile.getQuotaUsed(),
 				profile.getQuotaLimit() - profile.getQuotaUsed(),

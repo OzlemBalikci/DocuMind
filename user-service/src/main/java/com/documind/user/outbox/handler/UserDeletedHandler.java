@@ -1,7 +1,8 @@
-package com.documind.user.outbox;
+package com.documind.user.outbox.handler;
 
-import com.documind.user.deletion.DeletionSteps;
-import com.documind.user.model.OutboxEvent;
+import com.documind.user.service.DeletionSteps;
+import com.documind.user.model.entity.OutboxEvent;
+import com.documind.user.model.enums.OutboxEventType;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -14,8 +15,8 @@ public class UserDeletedHandler implements OutboxEventHandler {
 	}
 
 	@Override
-	public boolean supports(OutboxEvent.Type type) {
-		return type == OutboxEvent.Type.USER_DELETED;
+	public boolean supports(OutboxEventType type) {
+		return type == OutboxEventType.USER_DELETED;
 	}
 
 	@Override

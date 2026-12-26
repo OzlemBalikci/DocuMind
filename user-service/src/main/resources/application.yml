@@ -18,6 +18,21 @@ spring:
         jwt:
           issuer-uri: ${KEYCLOAK_ISSUER:http://localhost:8180/realms/documind}
           audiences: ${KEYCLOAK_AUDIENCE:documind-api}
+      client:
+        registration:
+          keycloak-admin:
+            authorization-grant-type: client_credentials
+            client-id: ${KEYCLOAK_USER_SERVICE_CLIENT_ID:user-service-admin}
+            client-secret: ${KEYCLOAK_USER_SERVICE_CLIENT_SECRET:local-dev-user-service-admin-secret}
+            provider: keycloak
+          keycloak-internal:
+            authorization-grant-type: client_credentials
+            client-id: ${KEYCLOAK_USER_SERVICE_INTERNAL_CLIENT_ID:user-service-internal}
+            client-secret: ${KEYCLOAK_USER_SERVICE_INTERNAL_SECRET:local-dev-user-service-internal-secret}
+            provider: keycloak
+        provider:
+          keycloak:
+            token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8180/realms/documind/protocol/openid-connect/token}
 
 server:
   forward-headers-strategy: framework

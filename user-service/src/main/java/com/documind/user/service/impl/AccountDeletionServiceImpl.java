@@ -1,10 +1,11 @@
 package com.documind.user.service.impl;
 
-import com.documind.user.common.ReauthenticationRequiredException;
+import com.documind.user.exception.ReauthenticationRequiredException;
 import com.documind.platform.messaging.UserDeletedEvent;
-import com.documind.user.model.OutboxEvent;
+import com.documind.user.model.entity.OutboxEvent;
+import com.documind.user.model.enums.OutboxEventType;
 import com.documind.user.repository.OutboxRepository;
-import com.documind.user.service.AccountDeletionService;
+import com.documind.user.service.IAccountDeletionService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.oauth2.jwt.Jwt;
@@ -17,7 +18,7 @@ import java.time.Instant;
 import java.util.UUID;
 
 @Service
-public class AccountDeletionServiceImpl implements AccountDeletionService {
+public class AccountDeletionServiceImpl implements IAccountDeletionService {
 
 	private final OutboxRepository outbox;
 	private final ObjectMapper objectMapper;
@@ -41,7 +42,7 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
 			outbox.save(OutboxEvent.pending(
 					"User",
 					id,
-					OutboxEvent.Type.USER_DELETED,
+					OutboxEventType.USER_DELETED,
 					objectMapper.writeValueAsString(new UserDeletedEvent(id))));
 		} catch (DataIntegrityViolationException ignored) {
 		}
@@ -54,10 +55,7 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
 		}
 	}
 
-	/**
-	 * Keycloak {@code auth_time} is tied to the SSO session and can stay old after {@code prompt=login}.
-	 * For a freshly issued access token, {@code iat} reflects the recent code exchange.
-	 */
+
 	private static Instant recentAuthenticationInstant(Jwt jwt) {
 		Instant authTime = authTime(jwt);
 		Instant issuedAt = jwt.getIssuedAt();
@@ -85,3 +83,4 @@ public class AccountDeletionServiceImpl implements AccountDeletionService {
 		return null;
 	}
 }
+

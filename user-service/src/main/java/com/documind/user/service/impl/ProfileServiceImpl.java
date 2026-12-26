@@ -1,14 +1,14 @@
 package com.documind.user.service.impl;
 
 import com.documind.platform.security.keycloak.CurrentUser;
-import com.documind.user.common.AccountDeletionPendingException;
+import com.documind.user.exception.AccountDeletionPendingException;
 import com.documind.user.dto.response.AdminProfileResponse;
 import com.documind.user.dto.response.UserProfileResponse;
-import com.documind.user.model.OutboxEvent;
-import com.documind.user.model.UserProfile;
+import com.documind.user.model.entity.UserProfile;
+import com.documind.user.model.enums.OutboxEventType;
 import com.documind.user.repository.OutboxRepository;
 import com.documind.user.repository.UserProfileRepository;
-import com.documind.user.service.ProfileService;
+import com.documind.user.service.IProfileService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Objects;
 
 @Service
-public class ProfileServiceImpl implements ProfileService {
+public class ProfileServiceImpl implements IProfileService {
 
 	private final UserProfileRepository profiles;
 	private final OutboxRepository outbox;
@@ -38,14 +38,15 @@ public class ProfileServiceImpl implements ProfileService {
 	@Transactional
 	public UserProfileResponse getOrCreate(Jwt jwt) {
 		CurrentUser user = CurrentUser.from(jwt);
-		if (outbox.existsByAggregateIdAndEventType(user.id(), OutboxEvent.Type.USER_DELETED)) {
+		if (outbox.existsByAggregateIdAndEventType(user.id(), OutboxEventType.USER_DELETED)) {
 			throw new AccountDeletionPendingException();
 		}
 		String email = Objects.requireNonNullElse(user.email(), "");
-		String name = firstNonBlank(jwt.getClaimAsString("name"), jwt.getClaimAsString("preferred_username"));
-		profiles.insertIfAbsent(user.id(), email, name, defaultQuotaLimit);
+		String firstName = jwt.getClaimAsString("given_name");
+		String lastName = jwt.getClaimAsString("family_name");
+		profiles.insertIfAbsent(user.id(), email, firstName, lastName, defaultQuotaLimit);
 		UserProfile profile = profiles.findById(user.id()).orElseThrow();
-		profile.refresh(email, name);
+		profile.refresh(email, firstName, lastName);
 		return UserProfileResponse.from(profile);
 	}
 
@@ -55,15 +56,4 @@ public class ProfileServiceImpl implements ProfileService {
 		return profiles.findAll(pageable).map(AdminProfileResponse::from);
 	}
 
-	private static String firstNonBlank(String... values) {
-		if (values == null) {
-			return null;
-		}
-		for (String value : values) {
-			if (value != null && !value.isBlank()) {
-				return value;
-			}
-		}
-		return null;
-	}
 }

@@ -1,4 +1,4 @@
-package com.documind.user.model;
+package com.documind.user.model.enums;
 
 public enum QuotaOperationType {
     CONSUME,

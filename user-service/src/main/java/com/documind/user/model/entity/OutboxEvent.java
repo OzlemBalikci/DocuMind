@@ -1,6 +1,8 @@
-package com.documind.user.model;
+package com.documind.user.model.entity;
 
 import com.documind.platform.persistence.CreatedAtEntity;
+import com.documind.user.model.enums.OutboxEventType;
+import com.documind.user.model.enums.OutboxStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -22,10 +24,6 @@ import java.util.UUID;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OutboxEvent extends CreatedAtEntity {
 
-	public enum Type {
-		USER_DELETED
-	}
-
 	@Id
 	private UUID id;
 
@@ -37,7 +35,7 @@ public class OutboxEvent extends CreatedAtEntity {
 
 	@Enumerated(EnumType.STRING)
 	@Column(name = "event_type", nullable = false, length = 80)
-	private Type eventType;
+	private OutboxEventType eventType;
 
 	@JdbcTypeCode(SqlTypes.JSON)
 	@Column(nullable = false)
@@ -59,7 +57,7 @@ public class OutboxEvent extends CreatedAtEntity {
 	@Column(name = "last_error", columnDefinition = "text")
 	private String lastError;
 
-	public static OutboxEvent pending(String aggregateType, UUID aggregateId, Type eventType, String payload) {
+	public static OutboxEvent pending(String aggregateType, UUID aggregateId, OutboxEventType eventType, String payload) {
 		OutboxEvent event = new OutboxEvent();
 		event.id = UUID.randomUUID();
 		event.aggregateType = aggregateType;

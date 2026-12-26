@@ -1,4 +1,4 @@
-package com.documind.user.model;
+package com.documind.user.model.entity;
 
 import com.documind.platform.persistence.AuditedEntity;
 import jakarta.persistence.Column;
@@ -26,8 +26,11 @@ public class UserProfile extends AuditedEntity {
 	@Column(nullable = false, length = 255)
 	private String email;
 
-	@Column(name = "full_name", length = 100)
-	private String fullName;
+	@Column(name = "first_name", length = 50)
+	private String firstName;
+
+	@Column(name = "last_name", length = 50)
+	private String lastName;
 
 	@Column(name = "quota_limit", nullable = false)
 	private int quotaLimit = 100;
@@ -35,8 +38,9 @@ public class UserProfile extends AuditedEntity {
 	@Column(name = "quota_used", nullable = false)
 	private int quotaUsed = 0;
 
-	public void refresh(String email, String fullName) {
+	public void refresh(String email, String firstName, String lastName) {
 		if (!Objects.equals(this.email, email)) this.email = email;
-		if (!Objects.equals(this.fullName, fullName)) this.fullName = fullName;
+		if (!Objects.equals(this.firstName, firstName)) this.firstName = firstName;
+		if (!Objects.equals(this.lastName, lastName)) this.lastName = lastName;
 	}
 }

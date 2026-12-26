@@ -1,4 +1,4 @@
-package com.documind.user.common;
+package com.documind.user.exception;
 
 public class QuotaExceededException extends RuntimeException {
 

@@ -2,8 +2,10 @@ package com.documind.user.outbox;
 
 import com.documind.user.JwtDecoderTestConfig;
 import com.documind.user.PostgresSupport;
-import com.documind.user.model.OutboxEvent;
-import com.documind.user.model.OutboxStatus;
+import com.documind.user.model.entity.OutboxEvent;
+import com.documind.user.model.enums.OutboxEventType;
+import com.documind.user.model.enums.OutboxStatus;
+import com.documind.user.outbox.relay.OutboxRelay;
 import com.documind.user.repository.OutboxRepository;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.AfterEach;
@@ -67,7 +69,7 @@ class OutboxRelayIT {
 	}
 
 	@Autowired
-	OutboxRelay relay;
+    OutboxRelay relay;
 
 	@Autowired
 	OutboxRepository outbox;
@@ -89,7 +91,7 @@ class OutboxRelayIT {
 	@Test
 	void twoRelaysProcessEventOnce() throws Exception {
 		UUID owner = UUID.randomUUID();
-		outbox.save(OutboxEvent.pending("User", owner, OutboxEvent.Type.USER_DELETED, "{}"));
+		outbox.save(OutboxEvent.pending("User", owner, OutboxEventType.USER_DELETED, "{}"));
 		ExecutorService pool = Executors.newFixedThreadPool(2);
 		CountDownLatch ready = new CountDownLatch(2);
 		CountDownLatch start = new CountDownLatch(1);
@@ -106,7 +108,7 @@ class OutboxRelayIT {
 		pool.shutdown();
 		assertThat(pool.awaitTermination(30, TimeUnit.SECONDS)).isTrue();
 
-		OutboxEvent stored = outbox.findByAggregateIdAndEventType(owner, OutboxEvent.Type.USER_DELETED).orElseThrow();
+		OutboxEvent stored = outbox.findByAggregateIdAndEventType(owner, OutboxEventType.USER_DELETED).orElseThrow();
 		assertThat(stored.getStatus()).isEqualTo(OutboxStatus.PROCESSED);
 		WIRE_MOCK.verify(1, deleteRequestedFor(urlMatching("/admin/realms/documind/users/" + owner)));
 	}
@@ -115,18 +117,18 @@ class OutboxRelayIT {
 	void downstream500RetriesThenDead() {
 		UUID owner = UUID.randomUUID();
 		WIRE_MOCK.stubFor(delete(urlPathMatching("/internal/owners/.*")).willReturn(serverError()));
-		outbox.save(OutboxEvent.pending("User", owner, OutboxEvent.Type.USER_DELETED, "{}"));
+		outbox.save(OutboxEvent.pending("User", owner, OutboxEventType.USER_DELETED, "{}"));
 		TransactionTemplate tx = new TransactionTemplate(transactionManager);
 		for (int i = 0; i < 3; i++) {
 			relay.relay();
-			tx.executeWithoutResult(status -> outbox.findByAggregateIdAndEventType(owner, OutboxEvent.Type.USER_DELETED)
+			tx.executeWithoutResult(status -> outbox.findByAggregateIdAndEventType(owner, OutboxEventType.USER_DELETED)
 					.ifPresent(event -> {
 						if (event.getStatus() == OutboxStatus.FAILED) {
 							event.recover();
 						}
 					}));
 		}
-		OutboxEvent stored = outbox.findByAggregateIdAndEventType(owner, OutboxEvent.Type.USER_DELETED).orElseThrow();
+		OutboxEvent stored = outbox.findByAggregateIdAndEventType(owner, OutboxEventType.USER_DELETED).orElseThrow();
 		assertThat(stored.getStatus()).isEqualTo(OutboxStatus.DEAD);
 		assertThat(stored.getAttempts()).isEqualTo(3);
 	}

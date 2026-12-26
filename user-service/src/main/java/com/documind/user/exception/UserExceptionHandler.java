@@ -1,4 +1,4 @@
-package com.documind.user.common;
+package com.documind.user.exception;
 
 import com.documind.platform.exception.ErrorCode;
 import com.documind.platform.api.ErrorResponse;

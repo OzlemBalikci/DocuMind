@@ -11,6 +11,12 @@ spring:
       ddl-auto: validate
   flyway:
     enabled: true
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER:documind}
+    password: ${local.rabbitmq.password:${RABBITMQ_PASSWORD:}}
+    virtual-host: ${RABBITMQ_VHOST:/}
   security:
     oauth2:
       resourceserver:
@@ -20,14 +26,7 @@ spring:
 app:
   keycloak:
     admin-base-url: ${KEYCLOAK_ADMIN_BASE_URL:http://localhost:8180}
-    token-uri: ${KEYCLOAK_TOKEN_URI:http://localhost:8180/realms/documind/protocol/openid-connect/token}
     realm: documind
-    admin:
-      client-id: ${KEYCLOAK_USER_SERVICE_CLIENT_ID:user-service-admin}
-      client-secret: ${KEYCLOAK_USER_SERVICE_CLIENT_SECRET:local-dev-user-service-admin-secret}
-    internal:
-      client-id: ${KEYCLOAK_USER_SERVICE_INTERNAL_CLIENT_ID:user-service-internal}
-      client-secret: ${KEYCLOAK_USER_SERVICE_INTERNAL_SECRET:local-dev-user-service-internal-secret}
   clients:
     document-base-url: ${DOCUMENT_SERVICE_URI:http://localhost:8082}
     chat-base-url: ${CHAT_SERVICE_URI:http://localhost:8083}
