@@ -1,4 +1,4 @@
-package com.documind.user.common;
+package com.documind.user.config;
 
 import lombok.Getter;
 import lombok.Setter;

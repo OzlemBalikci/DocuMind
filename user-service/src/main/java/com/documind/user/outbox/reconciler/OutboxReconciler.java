@@ -1,6 +1,6 @@
-package com.documind.user.outbox;
+package com.documind.user.outbox.reconciler;
 
-import com.documind.user.model.OutboxEvent;
+import com.documind.user.model.entity.OutboxEvent;
 import com.documind.user.repository.OutboxRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;

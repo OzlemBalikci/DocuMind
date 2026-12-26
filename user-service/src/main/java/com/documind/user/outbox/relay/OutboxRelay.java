@@ -1,7 +1,9 @@
-package com.documind.user.outbox;
+package com.documind.user.outbox.relay;
 
-import com.documind.user.model.OutboxEvent;
-import com.documind.user.model.OutboxStatus;
+import com.documind.user.model.entity.OutboxEvent;
+import com.documind.user.model.enums.OutboxEventType;
+import com.documind.user.model.enums.OutboxStatus;
+import com.documind.user.outbox.handler.OutboxEventHandler;
 import com.documind.user.repository.OutboxRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
@@ -39,7 +41,7 @@ public class OutboxRelay {
 		this.maxAttempts = maxAttempts;
 	}
 
-	private record Claim(UUID id, OutboxEvent.Type type, UUID aggregateId) {
+	private record Claim(UUID id, OutboxEventType type, UUID aggregateId) {
 	}
 
 	@Scheduled(fixedDelayString = "${app.outbox.poll-interval:2s}")

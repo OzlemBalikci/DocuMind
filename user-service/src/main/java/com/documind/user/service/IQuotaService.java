@@ -4,7 +4,7 @@ import com.documind.user.dto.response.QuotaResponse;
 
 import java.util.UUID;
 
-public interface QuotaService {
+public interface IQuotaService {
 
 	QuotaResponse consume(UUID profileId, int amount, UUID operationId);
 

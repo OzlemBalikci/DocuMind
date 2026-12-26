@@ -6,7 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.security.oauth2.jwt.Jwt;
 
-public interface ProfileService {
+public interface IProfileService {
 
 	UserProfileResponse getOrCreate(Jwt jwt);
 
