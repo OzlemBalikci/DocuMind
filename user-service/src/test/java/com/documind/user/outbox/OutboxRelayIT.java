@@ -2,11 +2,11 @@ package com.documind.user.outbox;
 
 import com.documind.user.JwtDecoderTestConfig;
 import com.documind.user.PostgresSupport;
-import com.documind.user.model.entity.OutboxEvent;
-import com.documind.user.model.enums.OutboxEventType;
-import com.documind.user.model.enums.OutboxStatus;
+import com.documind.user.domain.entity.OutboxEvent;
+import com.documind.user.domain.enums.OutboxEventType;
+import com.documind.user.domain.enums.OutboxStatus;
 import com.documind.user.outbox.relay.OutboxRelay;
-import com.documind.user.repository.OutboxRepository;
+import com.documind.user.domain.repository.OutboxRepository;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;

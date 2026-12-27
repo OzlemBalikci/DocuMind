@@ -6,7 +6,7 @@ import com.documind.user.JwtDecoderTestConfig;
 
 import com.documind.user.PostgresSupport;
 
-import com.documind.user.repository.UserProfileRepository;
+import com.documind.user.domain.repository.UserProfileRepository;
 
 import org.junit.jupiter.api.Test;
 
@@ -142,9 +142,9 @@ class UserControllerTest {
 
 				.andExpect(status().isOk())
 
-				.andExpect(jsonPath("$.id").value(id.toString()))
+				.andExpect(jsonPath("$.data.id").value(id.toString()))
 
-				.andExpect(jsonPath("$.email").value(email(id)));
+				.andExpect(jsonPath("$.data.email").value(email(id)));
 
 	}
 
@@ -214,7 +214,7 @@ class UserControllerTest {
 
 				.andExpect(status().isOk())
 
-				.andExpect(jsonPath("$.email").value(shared));
+				.andExpect(jsonPath("$.data.email").value(shared));
 
 		mockMvc.perform(get("/api/users/me").with(userJwt(second, shared)))
 
