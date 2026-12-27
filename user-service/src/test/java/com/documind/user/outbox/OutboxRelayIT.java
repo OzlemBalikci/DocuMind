@@ -32,16 +32,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+
 import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.noContent;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.put;
-import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -91,6 +94,7 @@ class OutboxRelayIT {
 	void reset() {
 		WIRE_MOCK.resetRequests();
 		stubHappyPath();
+		doNothing().when(eventPublisher).publish(any(UUID.class), anyString(), anyString());
 	}
 
 	@Test
@@ -119,9 +123,10 @@ class OutboxRelayIT {
 	}
 
 	@Test
-	void downstream500RetriesThenDead() {
+	void publishFailureRetriesThenDead() {
+		doThrow(new IllegalStateException("RabbitMQ unavailable"))
+				.when(eventPublisher).publish(any(UUID.class), anyString(), anyString());
 		UUID owner = UUID.randomUUID();
-		WIRE_MOCK.stubFor(delete(urlPathMatching("/internal/owners/.*")).willReturn(serverError()));
 		outbox.save(OutboxEvent.pending("User", owner, OutboxEventType.USER_DELETED, "{}"));
 		TransactionTemplate tx = new TransactionTemplate(transactionManager);
 		for (int i = 0; i < 3; i++) {
@@ -144,6 +149,5 @@ class OutboxRelayIT {
 		WIRE_MOCK.stubFor(put(urlMatching("/admin/realms/documind/users/.*")).willReturn(noContent()));
 		WIRE_MOCK.stubFor(post(urlMatching("/admin/realms/documind/users/.*/logout")).willReturn(noContent()));
 		WIRE_MOCK.stubFor(delete(urlMatching("/admin/realms/documind/users/.*")).willReturn(noContent()));
-		WIRE_MOCK.stubFor(delete(urlMatching("/internal/owners/.*")).willReturn(noContent()));
 	}
 }
