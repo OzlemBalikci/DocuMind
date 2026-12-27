@@ -20,7 +20,7 @@ class ProfileSyncConsumer {
         this.profiles = profiles;
     }
 
-    @RabbitListener(queues = ProfileSyncConfig.QUEUE_NAME)
+    @RabbitListener(queues = "documind.user.profile-sync")
     @Transactional
     public void onProfileSync(ProfileSyncEvent event) {
         UUID userId = UUID.fromString(event.userId());

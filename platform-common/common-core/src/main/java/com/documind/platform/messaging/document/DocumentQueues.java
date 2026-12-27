@@ -1,4 +1,4 @@
-package com.documind.platform.messaging;
+package com.documind.platform.messaging.document;
 
 public final class DocumentQueues {
 

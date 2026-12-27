@@ -1,7 +1,7 @@
 package com.documind.document.messaging;
 
-import com.documind.platform.messaging.DocumentQueues;
-import com.documind.platform.messaging.DocumentUploadedEvent;
+import com.documind.platform.messaging.document.DocumentQueues;
+import com.documind.platform.messaging.document.DocumentUploadedEvent;
 import lombok.RequiredArgsConstructor;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import tools.jackson.core.JacksonException;
