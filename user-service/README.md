@@ -13,7 +13,7 @@ Built with Java 21 and Spring Boot, it combines transactional data management, s
 The service follows a layered architecture and integrates with PostgreSQL, RabbitMQ, and Keycloak.
 
 <p align="center">
-  <img src="docs/architecture.webp" alt="User Service Architecture" width="700"/>
+  <img src="docs/architecture.png" alt="User Service Architecture" width="700"/>
 </p>
 
 ### Architecture Principles
@@ -381,10 +381,3 @@ User Service integrates Micrometer and OpenTelemetry to support distributed syst
 
 ---
 
-<p align="center">
-  <strong>DocuMind — Secure. Scalable. Event-Driven.</strong>
-</p>
-
-<p align="center">
-  Part of the DocuMind microservices platform.
-</p>
