@@ -2,11 +2,12 @@ package com.documind.user.outbox;
 
 import com.documind.user.JwtDecoderTestConfig;
 import com.documind.user.PostgresSupport;
-import com.documind.user.model.entity.OutboxEvent;
-import com.documind.user.model.enums.OutboxEventType;
-import com.documind.user.model.enums.OutboxStatus;
+import com.documind.user.domain.entity.OutboxEvent;
+import com.documind.user.domain.enums.OutboxEventType;
+import com.documind.user.domain.enums.OutboxStatus;
 import com.documind.user.outbox.relay.OutboxRelay;
-import com.documind.user.repository.OutboxRepository;
+import com.documind.user.domain.repository.OutboxRepository;
+import com.documind.user.messaging.publisher.UserEventPublisher;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -30,16 +32,19 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doNothing;
+import static org.mockito.Mockito.doThrow;
+
 import static com.github.tomakehurst.wiremock.client.WireMock.delete;
 import static com.github.tomakehurst.wiremock.client.WireMock.deleteRequestedFor;
 import static com.github.tomakehurst.wiremock.client.WireMock.noContent;
 import static com.github.tomakehurst.wiremock.client.WireMock.okJson;
 import static com.github.tomakehurst.wiremock.client.WireMock.post;
 import static com.github.tomakehurst.wiremock.client.WireMock.put;
-import static com.github.tomakehurst.wiremock.client.WireMock.serverError;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlEqualTo;
 import static com.github.tomakehurst.wiremock.client.WireMock.urlMatching;
-import static com.github.tomakehurst.wiremock.client.WireMock.urlPathMatching;
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.wireMockConfig;
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -63,13 +68,16 @@ class OutboxRelayIT {
 		PostgresSupport.register(registry, postgres);
 		String base = "http://127.0.0.1:" + WIRE_MOCK.port();
 		registry.add("app.keycloak.admin-base-url", () -> base);
-		registry.add("app.keycloak.token-uri", () -> base + "/token");
+		registry.add("spring.security.oauth2.client.provider.keycloak.token-uri", () -> base + "/token");
 		registry.add("app.clients.document-base-url", () -> base);
 		registry.add("app.clients.chat-base-url", () -> base);
 	}
 
+	@MockitoBean
+	UserEventPublisher eventPublisher;
+
 	@Autowired
-    OutboxRelay relay;
+	OutboxRelay relay;
 
 	@Autowired
 	OutboxRepository outbox;
@@ -86,6 +94,7 @@ class OutboxRelayIT {
 	void reset() {
 		WIRE_MOCK.resetRequests();
 		stubHappyPath();
+		doNothing().when(eventPublisher).publish(any(UUID.class), anyString(), anyString());
 	}
 
 	@Test
@@ -114,9 +123,10 @@ class OutboxRelayIT {
 	}
 
 	@Test
-	void downstream500RetriesThenDead() {
+	void publishFailureRetriesThenDead() {
+		doThrow(new IllegalStateException("RabbitMQ unavailable"))
+				.when(eventPublisher).publish(any(UUID.class), anyString(), anyString());
 		UUID owner = UUID.randomUUID();
-		WIRE_MOCK.stubFor(delete(urlPathMatching("/internal/owners/.*")).willReturn(serverError()));
 		outbox.save(OutboxEvent.pending("User", owner, OutboxEventType.USER_DELETED, "{}"));
 		TransactionTemplate tx = new TransactionTemplate(transactionManager);
 		for (int i = 0; i < 3; i++) {
@@ -135,10 +145,9 @@ class OutboxRelayIT {
 
 	private static void stubHappyPath() {
 		WIRE_MOCK.stubFor(post(urlEqualTo("/token"))
-				.willReturn(okJson("{\"access_token\":\"test-token\",\"expires_in\":300}")));
+				.willReturn(okJson("{\"access_token\":\"test-token\",\"token_type\":\"bearer\",\"expires_in\":300}")));
 		WIRE_MOCK.stubFor(put(urlMatching("/admin/realms/documind/users/.*")).willReturn(noContent()));
 		WIRE_MOCK.stubFor(post(urlMatching("/admin/realms/documind/users/.*/logout")).willReturn(noContent()));
 		WIRE_MOCK.stubFor(delete(urlMatching("/admin/realms/documind/users/.*")).willReturn(noContent()));
-		WIRE_MOCK.stubFor(delete(urlMatching("/internal/owners/.*")).willReturn(noContent()));
 	}
 }

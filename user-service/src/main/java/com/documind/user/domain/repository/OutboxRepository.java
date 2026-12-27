@@ -1,7 +1,7 @@
-package com.documind.user.repository;
+package com.documind.user.domain.repository;
 
-import com.documind.user.model.entity.OutboxEvent;
-import com.documind.user.model.enums.OutboxEventType;
+import com.documind.user.domain.entity.OutboxEvent;
+import com.documind.user.domain.enums.OutboxEventType;
 import jakarta.persistence.LockModeType;
 import jakarta.persistence.QueryHint;
 import org.springframework.data.domain.Pageable;
@@ -18,7 +18,13 @@ import java.util.UUID;
 
 public interface OutboxRepository extends JpaRepository<OutboxEvent, UUID> {
 
-	boolean existsByAggregateIdAndEventType(UUID aggregateId, OutboxEventType eventType);
+	@Query("""
+			select count(e) > 0 from OutboxEvent e
+			 where e.aggregateId = :aggregateId
+			   and e.eventType = :eventType
+			   and e.status <> com.documind.user.domain.enums.OutboxStatus.PROCESSED
+			""")
+	boolean existsPendingDeletion(@Param("aggregateId") UUID aggregateId, @Param("eventType") OutboxEventType eventType);
 
 	Optional<OutboxEvent> findByAggregateIdAndEventType(UUID aggregateId, OutboxEventType eventType);
 
@@ -26,8 +32,8 @@ public interface OutboxRepository extends JpaRepository<OutboxEvent, UUID> {
 	@QueryHints(@QueryHint(name = "jakarta.persistence.lock.timeout", value = "-2"))
 	@Query("""
 			select e from OutboxEvent e
-			 where e.status in (com.documind.user.model.enums.OutboxStatus.PENDING,
-			                    com.documind.user.model.enums.OutboxStatus.FAILED)
+			 where e.status in (com.documind.user.domain.enums.OutboxStatus.PENDING,
+			                    com.documind.user.domain.enums.OutboxStatus.FAILED)
 			   and e.availableAt <= :now
 			 order by e.createdAt
 			""")
@@ -35,7 +41,7 @@ public interface OutboxRepository extends JpaRepository<OutboxEvent, UUID> {
 
 	@Query("""
 			select e from OutboxEvent e
-			 where e.status = com.documind.user.model.enums.OutboxStatus.PROCESSING
+			 where e.status = com.documind.user.domain.enums.OutboxStatus.PROCESSING
 			   and e.availableAt <= :stuckBefore
 			""")
 	List<OutboxEvent> findStuckProcessing(@Param("stuckBefore") Instant stuckBefore);

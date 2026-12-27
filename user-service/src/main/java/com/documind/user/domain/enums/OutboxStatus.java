@@ -1,4 +1,4 @@
-package com.documind.user.model.enums;
+package com.documind.user.domain.enums;
 
 public enum OutboxStatus {
     PENDING,

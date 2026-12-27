@@ -5,7 +5,9 @@ import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.oauth2.jwt.Jwt;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -14,9 +16,10 @@ public final class KeycloakRoleConverter implements Converter<Jwt, Collection<Gr
 
 	@Override
 	public Collection<GrantedAuthority> convert(Jwt jwt) {
-		return realmRoles(jwt).stream()
-				.map(role -> new SimpleGrantedAuthority("ROLE_" + role))
-				.collect(Collectors.toUnmodifiableSet());
+		List<GrantedAuthority> authorities = new ArrayList<>();
+		realmRoles(jwt).forEach(role -> authorities.add(new SimpleGrantedAuthority("ROLE_" + role)));
+		scopes(jwt).forEach(scope -> authorities.add(new SimpleGrantedAuthority("SCOPE_" + scope)));
+		return List.copyOf(authorities);
 	}
 
 	static Set<String> realmRoles(Jwt jwt) {
@@ -33,5 +36,13 @@ public final class KeycloakRoleConverter implements Converter<Jwt, Collection<Gr
 				.map(String.class::cast)
 				.map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
 				.collect(Collectors.toUnmodifiableSet());
+	}
+
+	private static Set<String> scopes(Jwt jwt) {
+		String scope = jwt.getClaimAsString("scope");
+		if (scope == null || scope.isBlank()) {
+			return Set.of();
+		}
+		return Set.of(scope.split(" "));
 	}
 }

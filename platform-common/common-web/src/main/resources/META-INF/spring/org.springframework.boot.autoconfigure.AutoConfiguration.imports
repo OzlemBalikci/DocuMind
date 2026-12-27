@@ -1,2 +1,3 @@
 com.documind.platform.security.config.ResourceServerSecurityConfig
 com.documind.platform.web.config.CommonWebAutoConfiguration
+com.documind.platform.web.config.OpenApiAutoConfiguration

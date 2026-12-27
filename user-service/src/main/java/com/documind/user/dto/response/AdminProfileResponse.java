@@ -1,6 +1,6 @@
 package com.documind.user.dto.response;
 
-import com.documind.user.model.entity.UserProfile;
+import com.documind.user.domain.entity.UserProfile;
 
 import java.time.Instant;
 import java.util.UUID;

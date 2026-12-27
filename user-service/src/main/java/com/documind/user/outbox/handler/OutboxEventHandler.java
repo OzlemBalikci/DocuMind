@@ -1,7 +1,7 @@
 package com.documind.user.outbox.handler;
 
-import com.documind.user.model.entity.OutboxEvent;
-import com.documind.user.model.enums.OutboxEventType;
+import com.documind.user.domain.entity.OutboxEvent;
+import com.documind.user.domain.enums.OutboxEventType;
 
 public interface OutboxEventHandler {
 

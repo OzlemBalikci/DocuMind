@@ -69,11 +69,8 @@ class KeycloakResourceServerIT {
 				() -> issuer + "/protocol/openid-connect/certs");
 		registry.add("app.keycloak.admin-base-url",
 				() -> "http://" + keycloak.getHost() + ":" + keycloak.getMappedPort(8080));
-		registry.add("app.keycloak.token-uri", () -> issuer + "/protocol/openid-connect/token");
-		registry.add("app.keycloak.admin.client-id", () -> "user-service-admin");
-		registry.add("app.keycloak.admin.client-secret", () -> "local-dev-user-service-admin-secret");
-		registry.add("app.keycloak.internal.client-id", () -> "user-service-internal");
-		registry.add("app.keycloak.internal.client-secret", () -> "local-dev-user-service-internal-secret");
+		registry.add("spring.security.oauth2.client.provider.keycloak.token-uri",
+				() -> issuer + "/protocol/openid-connect/token");
 	}
 
 	@BeforeAll
@@ -116,7 +113,7 @@ class KeycloakResourceServerIT {
 		String access = token(base, "documind", "documind-test", "it@example.com", "Passw0rd!");
 		mockMvc.perform(get("/api/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.email").value("it@example.com"));
+				.andExpect(jsonPath("$.data.email").value("it@example.com"));
 	}
 
 	@Test
