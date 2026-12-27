@@ -1,38 +1,40 @@
-package com.documind.user.messaging;
+package com.documind.user.messaging.consumer;
 
-import com.documind.user.repository.UserProfileRepository;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import com.documind.user.config.RabbitMQConfig;
+import com.documind.user.messaging.event.ProfileSyncEvent;
+import com.documind.user.service.IProfileService;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.amqp.AmqpRejectAndDontRequeueException;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
 import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.UUID;
 
+@Slf4j
 @Component
-class ProfileSyncConsumer {
+@RequiredArgsConstructor
+public class ProfileSyncConsumer {
 
-    private static final Logger log = LoggerFactory.getLogger(ProfileSyncConsumer.class);
+    private final IProfileService profileService;
 
-    private final UserProfileRepository profiles;
-
-    ProfileSyncConsumer(UserProfileRepository profiles) {
-        this.profiles = profiles;
-    }
-
-    @RabbitListener(queues = "documind.user.profile-sync")
-    @Transactional
+    @RabbitListener(queues = RabbitMQConfig.PROFILE_SYNC_QUEUE)
     public void onProfileSync(ProfileSyncEvent event) {
-        UUID userId = UUID.fromString(event.userId());
-
-        profiles.findById(userId).ifPresentOrElse(
-                profile -> {
-                    profile.refresh(event.email(), event.firstName(), event.lastName());
-                    log.info("Profile synced from Keycloak event: userId={}, trigger={}",
-                            userId, event.trigger());
-                },
-                () -> log.debug("Profile not found for sync, user may not have logged in yet: {}",
-                        userId)
-        );
+        log.info("Keycloak event received: userId={}, type={}", event.userId(), event.eventType());
+        try {
+            UUID userId = UUID.fromString(event.userId());
+            switch (event.eventType()) {
+                case "REGISTER", "UPDATE_PROFILE" -> profileService.syncFromKeycloak(
+                        userId, event.email(), event.firstName(), event.lastName());
+                case "DELETE" -> profileService.deleteByKeycloakId(userId);
+                default -> log.warn("Unknown Keycloak event type skipped: {}", event.eventType());
+            }
+        } catch (IllegalArgumentException ex) {
+            log.error("Invalid event data, sending to DLQ: {}", event, ex);
+            throw new AmqpRejectAndDontRequeueException("Invalid event data", ex);
+        } catch (Exception ex) {
+            log.error("Failed to process Keycloak event: userId={}, type={}", event.userId(), event.eventType(), ex);
+            throw new AmqpRejectAndDontRequeueException("Processing failed", ex);
+        }
     }
 }

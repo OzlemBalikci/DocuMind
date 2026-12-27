@@ -1,10 +1,10 @@
 package com.documind.user.outbox.relay;
 
-import com.documind.user.model.entity.OutboxEvent;
-import com.documind.user.model.enums.OutboxEventType;
-import com.documind.user.model.enums.OutboxStatus;
+import com.documind.user.domain.entity.OutboxEvent;
+import com.documind.user.domain.enums.OutboxEventType;
+import com.documind.user.domain.enums.OutboxStatus;
 import com.documind.user.outbox.handler.OutboxEventHandler;
-import com.documind.user.repository.OutboxRepository;
+import com.documind.user.domain.repository.OutboxRepository;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.PageRequest;
