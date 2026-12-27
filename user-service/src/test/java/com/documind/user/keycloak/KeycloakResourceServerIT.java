@@ -113,7 +113,7 @@ class KeycloakResourceServerIT {
 		String access = token(base, "documind", "documind-test", "it@example.com", "Passw0rd!");
 		mockMvc.perform(get("/api/users/me").header(HttpHeaders.AUTHORIZATION, "Bearer " + access))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.email").value("it@example.com"));
+				.andExpect(jsonPath("$.data.email").value("it@example.com"));
 	}
 
 	@Test

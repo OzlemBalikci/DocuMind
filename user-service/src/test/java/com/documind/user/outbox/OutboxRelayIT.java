@@ -7,6 +7,7 @@ import com.documind.user.domain.enums.OutboxEventType;
 import com.documind.user.domain.enums.OutboxStatus;
 import com.documind.user.outbox.relay.OutboxRelay;
 import com.documind.user.domain.repository.OutboxRepository;
+import com.documind.user.messaging.publisher.UserEventPublisher;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
@@ -14,6 +15,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -68,8 +70,11 @@ class OutboxRelayIT {
 		registry.add("app.clients.chat-base-url", () -> base);
 	}
 
+	@MockitoBean
+	UserEventPublisher eventPublisher;
+
 	@Autowired
-    OutboxRelay relay;
+	OutboxRelay relay;
 
 	@Autowired
 	OutboxRepository outbox;
