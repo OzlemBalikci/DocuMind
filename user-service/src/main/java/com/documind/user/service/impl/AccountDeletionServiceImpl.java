@@ -1,10 +1,10 @@
 package com.documind.user.service.impl;
 
 import com.documind.user.exception.ReauthenticationRequiredException;
-import com.documind.platform.messaging.UserDeletedEvent;
-import com.documind.user.model.entity.OutboxEvent;
-import com.documind.user.model.enums.OutboxEventType;
-import com.documind.user.repository.OutboxRepository;
+import com.documind.platform.messaging.user.UserDeletedEvent;
+import com.documind.user.domain.entity.OutboxEvent;
+import com.documind.user.domain.enums.OutboxEventType;
+import com.documind.user.domain.repository.OutboxRepository;
 import com.documind.user.service.IAccountDeletionService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -43,7 +43,7 @@ public class AccountDeletionServiceImpl implements IAccountDeletionService {
 					"User",
 					id,
 					OutboxEventType.USER_DELETED,
-					objectMapper.writeValueAsString(new UserDeletedEvent(id))));
+					objectMapper.writeValueAsString(new UserDeletedEvent(id, Instant.now()))));
 		} catch (DataIntegrityViolationException ignored) {
 		}
 	}

@@ -39,16 +39,6 @@ public class OAuth2ClientConfig {
 				.build();
 	}
 
-	@Bean
-	RestClient internalRestClient(OAuth2AuthorizedClientManager clientManager) {
-		var interceptor = new OAuth2ClientHttpRequestInterceptor(clientManager);
-		interceptor.setClientRegistrationIdResolver(request -> "keycloak-internal");
-		return RestClient.builder()
-				.requestFactory(httpRequestFactory())
-				.requestInterceptor(interceptor)
-				.build();
-	}
-
 	private JdkClientHttpRequestFactory httpRequestFactory() {
 		HttpClient http = HttpClient.newBuilder()
 				.version(HttpClient.Version.HTTP_1_1)
