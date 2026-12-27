@@ -1,4 +1,4 @@
-package com.documind.user.model.entity;
+package com.documind.user.domain.entity;
 
 import com.documind.platform.persistence.AuditedEntity;
 import jakarta.persistence.Column;

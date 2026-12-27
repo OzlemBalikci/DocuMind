@@ -1,6 +1,6 @@
-package com.documind.user.repository;
+package com.documind.user.domain.repository;
 
-import com.documind.user.model.entity.QuotaOperation;
+import com.documind.user.domain.entity.QuotaOperation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

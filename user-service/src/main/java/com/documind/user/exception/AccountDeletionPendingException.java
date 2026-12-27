@@ -1,12 +1,10 @@
 package com.documind.user.exception;
 
-public class AccountDeletionPendingException extends RuntimeException {
+import com.documind.platform.exception.BusinessException;
+
+public class AccountDeletionPendingException extends BusinessException {
 
 	public AccountDeletionPendingException() {
-		super(UserErrorCode.ACCOUNT_DELETION_PENDING.title());
-	}
-
-	public UserErrorCode errorCode() {
-		return UserErrorCode.ACCOUNT_DELETION_PENDING;
+		super(UserErrorCode.ACCOUNT_DELETION_PENDING);
 	}
 }

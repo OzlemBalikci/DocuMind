@@ -1,12 +1,15 @@
 package com.documind.user.exception;
 
-public class KeycloakAdminException extends RuntimeException {
+import com.documind.platform.exception.ExternalServiceException;
+import com.documind.platform.exception.CommonErrorCode;
 
-	public KeycloakAdminException(String message) {
-		super(message);
+public class KeycloakAdminException extends ExternalServiceException {
+
+	public KeycloakAdminException(String detail) {
+		super(CommonErrorCode.BAD_GATEWAY, "keycloak", detail);
 	}
 
-	public KeycloakAdminException(String message, Throwable cause) {
-		super(message, cause);
+	public KeycloakAdminException(String detail, Throwable cause) {
+		super(CommonErrorCode.BAD_GATEWAY, "keycloak", detail, cause);
 	}
 }

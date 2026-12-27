@@ -1,6 +1,6 @@
-package com.documind.user.repository;
+package com.documind.user.domain.repository;
 
-import com.documind.user.model.entity.UserProfile;
+import com.documind.user.domain.entity.UserProfile;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;

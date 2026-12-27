@@ -1,12 +1,10 @@
 package com.documind.user.exception;
 
-public class QuotaExceededException extends RuntimeException {
+import com.documind.platform.exception.BusinessException;
+
+public class QuotaExceededException extends BusinessException {
 
 	public QuotaExceededException() {
-		super(UserErrorCode.QUOTA_EXCEEDED.title());
-	}
-
-	public UserErrorCode errorCode() {
-		return UserErrorCode.QUOTA_EXCEEDED;
+		super(UserErrorCode.QUOTA_EXCEEDED);
 	}
 }
