@@ -57,7 +57,10 @@ public class ResourceServerSecurityConfig {
 							"/actuator/health",
 							"/actuator/health/**",
 							"/actuator/prometheus",
-							"/error").permitAll();
+							"/error",
+							"/v3/api-docs/**",
+							"/swagger-ui/**",
+							"/swagger-ui.html").permitAll();
 					auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll();
 					if (properties.isProtectInternal()) {
 						auth.requestMatchers("/internal/**").hasRole("SERVICE");
