@@ -37,7 +37,7 @@ flowchart TD
 
 Tek başına çalışıyorsan bile PR aç: repo geçmişinde düzgün PR'lar işe alımcılar için iyi bir sinyal.
 
-## Workflow 1: Backend (`.github/workflows/backend.yml`)
+## Workflow 1: Backend (`../.github/workflows/ci.yml`)
 
 **Tetikleyiciler:** `pull_request` ve `push` (`main`), sadece `src/**`, `pom.xml`, `mvnw*`, `.mvn/**` veya bu workflow dosyası değişince. Elle çalıştırmak için `workflow_dispatch`.
 

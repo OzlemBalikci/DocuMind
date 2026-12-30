@@ -122,47 +122,101 @@ services:
       retries: 30
       start_period: 60s
 
-  jaeger:
-    image: jaegertracing/all-in-one:latest
-    container_name: documind-jaeger
-    restart: unless-stopped
-    ports:
-      - "16686:16686"
-      - "4317:4317"
-      - "4318:4318"
-    environment:
-      COLLECTOR_OTLP_ENABLED: "true"
+  # ==================== Observability ====================
 
   prometheus:
-    image: prom/prometheus:latest
+    image: prom/prometheus:v2.53.0
     container_name: documind-prometheus
     restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.enable-remote-write-receiver
+      - --enable-feature=exemplar-storage
     ports:
       - "9090:9090"
     volumes:
-      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - prometheus_data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:9090/-/healthy"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  loki:
+    image: grafana/loki:3.1.0
+    container_name: documind-loki
+    restart: unless-stopped
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./infra/observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+    ports:
+      - "3100:3100"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3100/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  tempo:
+    image: grafana/tempo:2.5.0
+    container_name: documind-tempo
+    restart: unless-stopped
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./infra/observability/tempo/tempo-config.yml:/etc/tempo.yaml:ro
+      - tempo_data:/tmp/tempo
+    ports:
+      - "3200:3200"
+      - "4317:4317"
+      - "4318:4318"
     depends_on:
-      - user-service
-      - document-service
-      - chat-service
-      - ingestion-worker
-      - gateway
+      prometheus:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:3200/ready || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+
+  promtail:
+    image: grafana/promtail:3.1.0
+    container_name: documind-promtail
+    restart: unless-stopped
+    command: -config.file=/etc/promtail/promtail-config.yml
+    volumes:
+      - ./infra/observability/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
 
   grafana:
-    image: grafana/grafana:latest
+    image: grafana/grafana:11.1.0
     container_name: documind-grafana
     restart: unless-stopped
     ports:
-      - "3000:3000"
+      - "${GRAFANA_PORT:-3000}:3000"
     environment:
-      GF_SECURITY_ADMIN_USER: admin
-      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
     volumes:
+      - ./infra/observability/grafana/provisioning/datasource:/etc/grafana/provisioning/datasources:ro
+      - ./infra/observability/grafana/provisioning/dashboard:/etc/grafana/provisioning/dashboards:ro
       - grafana_data:/var/lib/grafana
-      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
     depends_on:
-      - prometheus
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
   user-service:
     build:
@@ -191,15 +245,13 @@ services:
       SPRING_RABBITMQ_USERNAME: ${RABBITMQ_USER}
       SPRING_RABBITMQ_PASSWORD: ${RABBITMQ_PASSWORD}
       SPRING_RABBITMQ_VIRTUAL_HOST: ${RABBITMQ_VHOST}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
       keycloak:
-        condition: service_started
-      jaeger:
         condition: service_started
 
   document-service:
@@ -220,7 +272,7 @@ services:
       MINIO_ENDPOINT: http://minio:9000
       KEYCLOAK_ISSUER: http://localhost:8180/realms/documind
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/documind/protocol/openid-connect/certs
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
@@ -229,8 +281,6 @@ services:
       minio:
         condition: service_started
       keycloak:
-        condition: service_started
-      jaeger:
         condition: service_started
 
   ingestion-worker:
@@ -248,14 +298,12 @@ services:
       SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER}
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       SPRING_RABBITMQ_HOST: rabbitmq
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       document-service:
         condition: service_started
       rabbitmq:
         condition: service_healthy
-      jaeger:
-        condition: service_started
 
   chat-service:
     build:
@@ -273,13 +321,11 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD}
       KEYCLOAK_ISSUER: http://localhost:8180/realms/documind
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/documind/protocol/openid-connect/certs
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       postgres:
         condition: service_healthy
       keycloak:
-        condition: service_started
-      jaeger:
         condition: service_started
 
   gateway:
@@ -302,13 +348,12 @@ services:
       KEYCLOAK_ISSUER: http://localhost:8180/realms/documind
       KEYCLOAK_JWK_SET_URI: http://keycloak:8080/realms/documind/protocol/openid-connect/certs
       REDIS_URI: redis://redis:6379
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318/v1/traces
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4318/v1/traces
     depends_on:
       - user-service
       - document-service
       - chat-service
       - redis
-      - jaeger
 
 volumes:
   documind_ms_pgdata:
@@ -317,4 +362,6 @@ volumes:
   minio_data:
   kc-data:
   prometheus_data:
+  loki_data:
+  tempo_data:
   grafana_data:
